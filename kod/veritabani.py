@@ -99,52 +99,244 @@ class VeriTabani:
             )
 
     # ------------------------------------------------------------------
-    # HASTA SAHIPLERI CRUD  (TODO: Oguzhan)
+    # HASTA SAHIPLERI CRUD  (Oguzhan)
     # ------------------------------------------------------------------
     def sahip_ekle(self, sahip: HastaSahibi) -> int:
-        raise NotImplementedError("VeriTabani.sahip_ekle henuz yazilmadi (Oguzhan).")
+        with self._baglanti_al() as conn:
+            cur = conn.execute(
+                """
+                INSERT INTO hasta_sahipleri (ad, soyad, telefon, eposta, adres)
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (sahip.ad, sahip.soyad, sahip.telefon, sahip.eposta, sahip.adres),
+            )
+            return int(cur.lastrowid)
 
     def sahipleri_listele(self, arama: str = "") -> list[dict]:
         """Donus dict anahtarlari: sahip_id, ad, soyad, telefon, eposta, adres"""
-        raise NotImplementedError("VeriTabani.sahipleri_listele henuz yazilmadi (Oguzhan).")
+        temiz = arama.strip()
+        with self._baglanti_al() as conn:
+            if temiz:
+                desen = f"%{temiz}%"
+                rows = conn.execute(
+                    """
+                    SELECT sahip_id, ad, soyad, telefon, eposta, adres
+                    FROM hasta_sahipleri
+                    WHERE ad LIKE ? OR soyad LIKE ? OR (ad || ' ' || soyad) LIKE ?
+                       OR telefon LIKE ? OR eposta LIKE ? OR adres LIKE ?
+                    ORDER BY sahip_id DESC
+                    """,
+                    (desen, desen, desen, desen, desen, desen),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    """
+                    SELECT sahip_id, ad, soyad, telefon, eposta, adres
+                    FROM hasta_sahipleri
+                    ORDER BY sahip_id DESC
+                    """
+                ).fetchall()
+        return [dict(row) for row in rows]
 
     def sahip_guncelle(self, sahip: HastaSahibi) -> None:
-        raise NotImplementedError("VeriTabani.sahip_guncelle henuz yazilmadi (Oguzhan).")
+        if sahip.sahip_id is None:
+            raise ValueError("Guncelleme icin gecerli bir sahip_id gereklidir.")
+        with self._baglanti_al() as conn:
+            conn.execute(
+                """
+                UPDATE hasta_sahipleri
+                SET ad = ?, soyad = ?, telefon = ?, eposta = ?, adres = ?
+                WHERE sahip_id = ?
+                """,
+                (
+                    sahip.ad,
+                    sahip.soyad,
+                    sahip.telefon,
+                    sahip.eposta,
+                    sahip.adres,
+                    sahip.sahip_id,
+                ),
+            )
 
     def sahip_sil(self, sahip_id: int) -> None:
-        raise NotImplementedError("VeriTabani.sahip_sil henuz yazilmadi (Oguzhan).")
+        with self._baglanti_al() as conn:
+            conn.execute(
+                "DELETE FROM hasta_sahipleri WHERE sahip_id = ?",
+                (sahip_id,),
+            )
 
     # ------------------------------------------------------------------
-    # VETERINERLER CRUD  (TODO: Oguzhan)
+    # VETERINERLER CRUD  (Oguzhan)
     # ------------------------------------------------------------------
     def veteriner_ekle(self, veteriner: Veteriner) -> int:
-        raise NotImplementedError("VeriTabani.veteriner_ekle henuz yazilmadi (Oguzhan).")
+        with self._baglanti_al() as conn:
+            cur = conn.execute(
+                """
+                INSERT INTO veterinerler (ad, soyad, telefon, eposta, uzmanlik, diploma_no)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    veteriner.ad,
+                    veteriner.soyad,
+                    veteriner.telefon,
+                    veteriner.eposta,
+                    veteriner.uzmanlik,
+                    veteriner.diploma_no,
+                ),
+            )
+            return int(cur.lastrowid)
 
     def veterinerleri_listele(self, arama: str = "") -> list[dict]:
         """Donus dict anahtarlari: veteriner_id, ad, soyad, telefon, eposta, uzmanlik, diploma_no"""
-        raise NotImplementedError("VeriTabani.veterinerleri_listele henuz yazilmadi (Oguzhan).")
+        temiz = arama.strip()
+        with self._baglanti_al() as conn:
+            if temiz:
+                desen = f"%{temiz}%"
+                rows = conn.execute(
+                    """
+                    SELECT veteriner_id, ad, soyad, telefon, eposta, uzmanlik, diploma_no
+                    FROM veterinerler
+                    WHERE ad LIKE ? OR soyad LIKE ? OR (ad || ' ' || soyad) LIKE ?
+                       OR telefon LIKE ? OR uzmanlik LIKE ? OR diploma_no LIKE ?
+                    ORDER BY veteriner_id DESC
+                    """,
+                    (desen, desen, desen, desen, desen, desen),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    """
+                    SELECT veteriner_id, ad, soyad, telefon, eposta, uzmanlik, diploma_no
+                    FROM veterinerler
+                    ORDER BY veteriner_id DESC
+                    """
+                ).fetchall()
+        return [dict(row) for row in rows]
 
     def veteriner_guncelle(self, veteriner: Veteriner) -> None:
-        raise NotImplementedError("VeriTabani.veteriner_guncelle henuz yazilmadi (Oguzhan).")
+        if veteriner.veteriner_id is None:
+            raise ValueError("Guncelleme icin gecerli bir veteriner_id gereklidir.")
+        with self._baglanti_al() as conn:
+            conn.execute(
+                """
+                UPDATE veterinerler
+                SET ad = ?, soyad = ?, telefon = ?, eposta = ?, uzmanlik = ?, diploma_no = ?
+                WHERE veteriner_id = ?
+                """,
+                (
+                    veteriner.ad,
+                    veteriner.soyad,
+                    veteriner.telefon,
+                    veteriner.eposta,
+                    veteriner.uzmanlik,
+                    veteriner.diploma_no,
+                    veteriner.veteriner_id,
+                ),
+            )
 
     def veteriner_sil(self, veteriner_id: int) -> None:
-        raise NotImplementedError("VeriTabani.veteriner_sil henuz yazilmadi (Oguzhan).")
+        with self._baglanti_al() as conn:
+            conn.execute(
+                "DELETE FROM veterinerler WHERE veteriner_id = ?",
+                (veteriner_id,),
+            )
 
     # ------------------------------------------------------------------
-    # EVCIL HAYVANLAR CRUD  (TODO: Oguzhan)
+    # EVCIL HAYVANLAR CRUD  (Oguzhan)
     # ------------------------------------------------------------------
     def hayvan_ekle(self, hayvan: EvcilHayvan) -> int:
-        raise NotImplementedError("VeriTabani.hayvan_ekle henuz yazilmadi (Oguzhan).")
+        with self._baglanti_al() as conn:
+            cur = conn.execute(
+                """
+                INSERT INTO evcil_hayvanlar
+                    (sahip_id, ad, tur, irk, dogum_tarihi, cinsiyet, kilo)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    hayvan.sahip_id,
+                    hayvan.ad,
+                    hayvan.tur,
+                    hayvan.irk,
+                    hayvan.dogum_tarihi,
+                    hayvan.cinsiyet,
+                    hayvan.kilo,
+                ),
+            )
+            return int(cur.lastrowid)
 
     def hayvanlari_listele(self, arama: str = "") -> list[dict]:
         """Donus dict anahtarlari: hayvan_id, sahip_id, sahip_adi, ad, tur, irk, dogum_tarihi, cinsiyet, kilo"""
-        raise NotImplementedError("VeriTabani.hayvanlari_listele henuz yazilmadi (Oguzhan).")
+        temiz = arama.strip()
+        with self._baglanti_al() as conn:
+            if temiz:
+                desen = f"%{temiz}%"
+                rows = conn.execute(
+                    """
+                    SELECT
+                        h.hayvan_id,
+                        h.sahip_id,
+                        (s.ad || ' ' || s.soyad) AS sahip_adi,
+                        h.ad,
+                        h.tur,
+                        h.irk,
+                        h.dogum_tarihi,
+                        h.cinsiyet,
+                        h.kilo
+                    FROM evcil_hayvanlar h
+                    INNER JOIN hasta_sahipleri s ON h.sahip_id = s.sahip_id
+                    WHERE h.ad LIKE ? OR h.tur LIKE ? OR h.irk LIKE ?
+                       OR (s.ad || ' ' || s.soyad) LIKE ?
+                    ORDER BY h.hayvan_id DESC
+                    """,
+                    (desen, desen, desen, desen),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    """
+                    SELECT
+                        h.hayvan_id,
+                        h.sahip_id,
+                        (s.ad || ' ' || s.soyad) AS sahip_adi,
+                        h.ad,
+                        h.tur,
+                        h.irk,
+                        h.dogum_tarihi,
+                        h.cinsiyet,
+                        h.kilo
+                    FROM evcil_hayvanlar h
+                    INNER JOIN hasta_sahipleri s ON h.sahip_id = s.sahip_id
+                    ORDER BY h.hayvan_id DESC
+                    """
+                ).fetchall()
+        return [dict(row) for row in rows]
 
     def hayvan_guncelle(self, hayvan: EvcilHayvan) -> None:
-        raise NotImplementedError("VeriTabani.hayvan_guncelle henuz yazilmadi (Oguzhan).")
+        if hayvan.hayvan_id is None:
+            raise ValueError("Guncelleme icin gecerli bir hayvan_id gereklidir.")
+        with self._baglanti_al() as conn:
+            conn.execute(
+                """
+                UPDATE evcil_hayvanlar
+                SET sahip_id = ?, ad = ?, tur = ?, irk = ?, dogum_tarihi = ?, cinsiyet = ?, kilo = ?
+                WHERE hayvan_id = ?
+                """,
+                (
+                    hayvan.sahip_id,
+                    hayvan.ad,
+                    hayvan.tur,
+                    hayvan.irk,
+                    hayvan.dogum_tarihi,
+                    hayvan.cinsiyet,
+                    hayvan.kilo,
+                    hayvan.hayvan_id,
+                ),
+            )
 
     def hayvan_sil(self, hayvan_id: int) -> None:
-        raise NotImplementedError("VeriTabani.hayvan_sil henuz yazilmadi (Oguzhan).")
+        with self._baglanti_al() as conn:
+            conn.execute(
+                "DELETE FROM evcil_hayvanlar WHERE hayvan_id = ?",
+                (hayvan_id,),
+            )
 
     # ------------------------------------------------------------------
     # ASI KAYITLARI CRUD  (TODO: Tugra)
