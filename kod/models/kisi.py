@@ -1,43 +1,76 @@
 """
 Kisi, HastaSahibi ve Veteriner OOP siniflari.
 Sorumlu Uye: Oguzhan Fisek (@oguzhanfisek)
-
-NOT: MBP 207 yonergesi geregi Python OOP is mantigi (siniflar, kalitim,
-kapsulleme, dogrulama) tamamen ogrenci tarafindan yazilmalidir.
-Asagidaki iskelet yalnizca GUI ile uyumlu arayuz imzalarini gosterir.
 """
 
 
 class Kisi:
     """
     HastaSahibi ve Veteriner siniflarinin ortak ebeveyn (parent) sinifi.
-
-    TODO (Oguzhan):
-    - __init__ icinde ad, soyad, telefon, eposta ozelliklerini kapsulleyerek ata
-      (ornegin _ad, _soyad, _telefon, _eposta).
-    - ad, soyad, telefon icin @property ve @*.setter tanimla:
-      * ad ve soyad bos olamaz (ValueError firlat).
-      * telefon en az 10 haneli ve rakamlardan olusmali (ValueError firlat).
-    - tam_ad() metodunu yaz ("Ad Soyad" dondursun).
-    - __str__() metodunu yaz.
     """
 
     def __init__(self, ad: str, soyad: str, telefon: str, eposta: str = ""):
-        raise NotImplementedError("Kisi.__init__ henuz yazilmadi (Oguzhan).")
+        self.ad = ad
+        self.soyad = soyad
+        self.telefon = telefon
+        self.eposta = eposta
+
+    @property
+    def ad(self) -> str:
+        return self._ad
+
+    @ad.setter
+    def ad(self, deger: str) -> None:
+        if not isinstance(deger, str) or not deger.strip():
+            raise ValueError("Ad bos olamaz.")
+        self._ad = deger.strip()
+
+    @property
+    def soyad(self) -> str:
+        return self._soyad
+
+    @soyad.setter
+    def soyad(self, deger: str) -> None:
+        if not isinstance(deger, str) or not deger.strip():
+            raise ValueError("Soyad bos olamaz.")
+        self._soyad = deger.strip()
+
+    @property
+    def telefon(self) -> str:
+        return self._telefon
+
+    @telefon.setter
+    def telefon(self, deger: str) -> None:
+        if not isinstance(deger, str):
+            raise ValueError("Telefon metin (str) formatinda olmalidir.")
+        temiz_tel = deger.strip()
+        if not temiz_tel.isdigit() or len(temiz_tel) < 10:
+            raise ValueError("Telefon en az 10 haneli olmali ve sadece rakamlardan olusmalidir.")
+        self._telefon = temiz_tel
+
+    @property
+    def eposta(self) -> str:
+        return self._eposta
+
+    @eposta.setter
+    def eposta(self, deger: str) -> None:
+        if not isinstance(deger, str):
+            raise ValueError("E-posta metin (str) formatinda olmalidir.")
+        temiz = deger.strip()
+        if temiz and "@" not in temiz:
+            raise ValueError("Gecerli bir e-posta adresi giriniz.")
+        self._eposta = temiz
 
     def tam_ad(self) -> str:
-        raise NotImplementedError("Kisi.tam_ad henuz yazilmadi (Oguzhan).")
+        return f"{self._ad} {self._soyad}"
+
+    def __str__(self) -> str:
+        return f"{self.tam_ad()} ({self._telefon})"
 
 
 class HastaSahibi(Kisi):
     """
     Kisi sinifindan kalitim alan HastaSahibi sinifi.
-
-    TODO (Oguzhan):
-    - super().__init__(ad, soyad, telefon, eposta) cagir.
-    - sahip_id (int | None) ve adres (str) ozelliklerini ata.
-    - adres icin @property ve @adres.setter yaz (bos olamaz -> ValueError).
-    - to_dict() metodunu yaz (GUI/DB islemlerinde kolaylik saglar).
     """
 
     def __init__(
@@ -49,18 +82,37 @@ class HastaSahibi(Kisi):
         eposta: str = "",
         sahip_id: int | None = None,
     ):
-        raise NotImplementedError("HastaSahibi.__init__ henuz yazilmadi (Oguzhan).")
+        super().__init__(ad, soyad, telefon, eposta)
+        self.sahip_id = sahip_id
+        self.adres = adres
+
+    @property
+    def adres(self) -> str:
+        return self._adres
+
+    @adres.setter
+    def adres(self, deger: str) -> None:
+        if not isinstance(deger, str) or not deger.strip():
+            raise ValueError("Adres bos olamaz.")
+        self._adres = deger.strip()
+
+    def to_dict(self) -> dict:
+        return {
+            "sahip_id": self.sahip_id,
+            "ad": self.ad,
+            "soyad": self.soyad,
+            "telefon": self.telefon,
+            "eposta": self.eposta,
+            "adres": self.adres,
+        }
+
+    def __str__(self) -> str:
+        return f"Hasta Sahibi: {self.tam_ad()} | Tel: {self.telefon} | Adres: {self.adres}"
 
 
 class Veteriner(Kisi):
     """
     Kisi sinifindan kalitim alan Veteriner sinifi.
-
-    TODO (Oguzhan):
-    - super().__init__(ad, soyad, telefon, eposta) cagir.
-    - veteriner_id (int | None), uzmanlik (str), diploma_no (str) ozelliklerini ata.
-    - uzmanlik ve diploma_no bos olamaz (ValueError firlat).
-    - to_dict() metodunu yaz.
     """
 
     def __init__(
@@ -73,4 +125,41 @@ class Veteriner(Kisi):
         eposta: str = "",
         veteriner_id: int | None = None,
     ):
-        raise NotImplementedError("Veteriner.__init__ henuz yazilmadi (Oguzhan).")
+        super().__init__(ad, soyad, telefon, eposta)
+        self.veteriner_id = veteriner_id
+        self.uzmanlik = uzmanlik
+        self.diploma_no = diploma_no
+
+    @property
+    def uzmanlik(self) -> str:
+        return self._uzmanlik
+
+    @uzmanlik.setter
+    def uzmanlik(self, deger: str) -> None:
+        if not isinstance(deger, str) or not deger.strip():
+            raise ValueError("Uzmanlik alani bos olamaz.")
+        self._uzmanlik = deger.strip()
+
+    @property
+    def diploma_no(self) -> str:
+        return self._diploma_no
+
+    @diploma_no.setter
+    def diploma_no(self, deger: str) -> None:
+        if not isinstance(deger, str) or not deger.strip():
+            raise ValueError("Diploma numarasi bos olamaz.")
+        self._diploma_no = deger.strip()
+
+    def to_dict(self) -> dict:
+        return {
+            "veteriner_id": self.veteriner_id,
+            "ad": self.ad,
+            "soyad": self.soyad,
+            "telefon": self.telefon,
+            "eposta": self.eposta,
+            "uzmanlik": self.uzmanlik,
+            "diploma_no": self.diploma_no,
+        }
+
+    def __str__(self) -> str:
+        return f"Vet. {self.tam_ad()} - {self.uzmanlik} (Diploma: {self.diploma_no})"
