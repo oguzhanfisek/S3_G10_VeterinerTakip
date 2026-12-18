@@ -8,6 +8,8 @@ parametreli sorgular (?) kullanilir. Tablo semasi ../veritabani.sql
 dosyasinda tanimlidir.
 """
 
+from contextlib import closing, contextmanager
+from collections.abc import Iterator
 from pathlib import Path
 import sqlite3
 
@@ -26,12 +28,14 @@ class VeriTabani:
         self.db_yolu = db_yolu
         self._tablolari_olustur()
 
-    def _baglanti_al(self) -> sqlite3.Connection:
+    @contextmanager
+    def _baglanti_al(self) -> Iterator[sqlite3.Connection]:
         """Foreign key destegi acik bir SQLite baglantisi dondurur."""
-        conn = sqlite3.connect(self.db_yolu)
-        conn.row_factory = sqlite3.Row
-        conn.execute("PRAGMA foreign_keys = ON;")
-        return conn
+        with closing(sqlite3.connect(self.db_yolu)) as conn:
+            conn.row_factory = sqlite3.Row
+            conn.execute("PRAGMA foreign_keys = ON;")
+            with conn:
+                yield conn
 
     def _tablolari_olustur(self) -> None:
         """Tablolari yoksa olusturur (veritabani.sql ile birebir uyumlu)."""
