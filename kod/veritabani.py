@@ -339,40 +339,131 @@ class VeriTabani:
             )
 
     # ------------------------------------------------------------------
-    # ASI KAYITLARI CRUD  (TODO: Tugra)
-    # ------------------------------------------------------------------
+    @staticmethod
+    def _asi_alanlari(asi: AsiKaydi) -> tuple:
+        return (
+            asi.hayvan_id,
+            asi.asi_adi,
+            asi.uygulama_tarihi,
+            asi.sonraki_tarih,
+            asi.durum,
+            asi.notlar,
+        )
+
     def asi_ekle(self, asi: AsiKaydi) -> int:
-        raise NotImplementedError("VeriTabani.asi_ekle henuz yazilmadi (Tugra).")
+        with self._baglanti_al() as conn:
+            cur = conn.execute(
+                """
+                INSERT INTO asi_kayitlari
+                    (hayvan_id, asi_adi, uygulama_tarihi, sonraki_tarih, durum, notlar)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                self._asi_alanlari(asi),
+            )
+            return int(cur.lastrowid)
 
     def asilari_listele(self, durum_filtresi: str = "Tumu") -> list[dict]:
-        """Donus dict anahtarlari: asi_id, hayvan_id, hayvan_adi, sahip_adi, asi_adi, uygulama_tarihi, sonraki_tarih, durum, notlar"""
-        raise NotImplementedError("VeriTabani.asilari_listele henuz yazilmadi (Tugra).")
+        sorgu = """
+            SELECT a.asi_id, a.hayvan_id, h.ad AS hayvan_adi,
+                   s.ad || ' ' || s.soyad AS sahip_adi,
+                   a.asi_adi, a.uygulama_tarihi, a.sonraki_tarih, a.durum, a.notlar
+            FROM asi_kayitlari a
+            INNER JOIN evcil_hayvanlar h ON a.hayvan_id = h.hayvan_id
+            INNER JOIN hasta_sahipleri s ON h.sahip_id = s.sahip_id
+            WHERE (? = 'Tumu' OR a.durum = ?)
+            ORDER BY a.uygulama_tarihi, a.asi_id
+        """
+        with self._baglanti_al() as conn:
+            satirlar = conn.execute(sorgu, (durum_filtresi, durum_filtresi))
+            return [dict(satir) for satir in satirlar]
 
     def asi_guncelle(self, asi: AsiKaydi) -> None:
-        raise NotImplementedError("VeriTabani.asi_guncelle henuz yazilmadi (Tugra).")
+        if asi.asi_id is None:
+            raise ValueError("Güncellemek için bir kayıt seçin.")
+        with self._baglanti_al() as conn:
+            conn.execute(
+                """
+                UPDATE asi_kayitlari
+                SET hayvan_id = ?, asi_adi = ?, uygulama_tarihi = ?, sonraki_tarih = ?,
+                    durum = ?, notlar = ?
+                WHERE asi_id = ?
+                """,
+                self._asi_alanlari(asi) + (asi.asi_id,),
+            )
 
     def asi_sil(self, asi_id: int) -> None:
-        raise NotImplementedError("VeriTabani.asi_sil henuz yazilmadi (Tugra).")
+        with self._baglanti_al() as conn:
+            conn.execute("DELETE FROM asi_kayitlari WHERE asi_id = ?", (asi_id,))
 
-    # ------------------------------------------------------------------
-    # MUAYENE RANDEVULARI CRUD  (TODO: Tugra)
-    # ------------------------------------------------------------------
+    @staticmethod
+    def _randevu_alanlari(randevu: MuayeneRandevusu) -> tuple:
+        return (
+            randevu.hayvan_id,
+            randevu.veteriner_id,
+            randevu.tarih_saat,
+            randevu.sikayet,
+            randevu.tani,
+            randevu.tedavi,
+            randevu.ucret,
+            randevu.durum,
+        )
+
     def randevu_ekle(self, randevu: MuayeneRandevusu) -> int:
-        raise NotImplementedError("VeriTabani.randevu_ekle henuz yazilmadi (Tugra).")
+        with self._baglanti_al() as conn:
+            cur = conn.execute(
+                """
+                INSERT INTO muayene_randevulari
+                    (hayvan_id, veteriner_id, tarih_saat, sikayet, tani, tedavi, ucret, durum)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                self._randevu_alanlari(randevu),
+            )
+            return int(cur.lastrowid)
 
     def randevulari_listele(self, durum_filtresi: str = "Tumu") -> list[dict]:
-        """Donus dict anahtarlari: randevu_id, hayvan_id, hayvan_adi, veteriner_id, veteriner_adi, tarih_saat, sikayet, tani, tedavi, ucret, durum"""
-        raise NotImplementedError("VeriTabani.randevulari_listele henuz yazilmadi (Tugra).")
+        sorgu = """
+            SELECT r.randevu_id, r.hayvan_id, h.ad AS hayvan_adi,
+                   r.veteriner_id, v.ad || ' ' || v.soyad AS veteriner_adi,
+                   r.tarih_saat, r.sikayet, r.tani, r.tedavi, r.ucret, r.durum
+            FROM muayene_randevulari r
+            INNER JOIN evcil_hayvanlar h ON r.hayvan_id = h.hayvan_id
+            INNER JOIN veterinerler v ON r.veteriner_id = v.veteriner_id
+            WHERE (? = 'Tumu' OR r.durum = ?)
+            ORDER BY r.tarih_saat, r.randevu_id
+        """
+        with self._baglanti_al() as conn:
+            satirlar = conn.execute(sorgu, (durum_filtresi, durum_filtresi))
+            return [dict(satir) for satir in satirlar]
 
     def randevu_guncelle(self, randevu: MuayeneRandevusu) -> None:
-        raise NotImplementedError("VeriTabani.randevu_guncelle henuz yazilmadi (Tugra).")
+        if randevu.randevu_id is None:
+            raise ValueError("Güncellemek için bir kayıt seçin.")
+        with self._baglanti_al() as conn:
+            conn.execute(
+                """
+                UPDATE muayene_randevulari
+                SET hayvan_id = ?, veteriner_id = ?, tarih_saat = ?, sikayet = ?,
+                    tani = ?, tedavi = ?, ucret = ?, durum = ?
+                WHERE randevu_id = ?
+                """,
+                self._randevu_alanlari(randevu) + (randevu.randevu_id,),
+            )
 
     def randevu_sil(self, randevu_id: int) -> None:
-        raise NotImplementedError("VeriTabani.randevu_sil henuz yazilmadi (Tugra).")
+        with self._baglanti_al() as conn:
+            conn.execute("DELETE FROM muayene_randevulari WHERE randevu_id = ?", (randevu_id,))
 
-    # ------------------------------------------------------------------
-    # OZET ISTATISTIKLER (DASHBOARD)  (TODO: Tugra)
-    # ------------------------------------------------------------------
     def ozet_istatistikler(self) -> dict:
-        """Donus dict anahtarlari: toplam_sahip, toplam_hayvan, bekleyen_asi, bekleyen_randevu"""
-        raise NotImplementedError("VeriTabani.ozet_istatistikler henuz yazilmadi (Tugra).")
+        with self._baglanti_al() as conn:
+            satir = conn.execute(
+                """
+                SELECT
+                    (SELECT COUNT(*) FROM hasta_sahipleri) AS toplam_sahip,
+                    (SELECT COUNT(*) FROM evcil_hayvanlar) AS toplam_hayvan,
+                    (SELECT COUNT(*) FROM asi_kayitlari
+                     WHERE durum IN ('Planlandi', 'Gecikti')) AS bekleyen_asi,
+                    (SELECT COUNT(*) FROM muayene_randevulari
+                     WHERE durum = 'Planlandi') AS bekleyen_randevu
+                """
+            ).fetchone()
+            return dict(satir)

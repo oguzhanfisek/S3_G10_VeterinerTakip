@@ -104,7 +104,10 @@ class DashboardEkrani(ctk.CTkFrame):
             pass
 
         try:
-            asilar = self.db.asilari_listele("Planlandi")
+            asilar = [
+                asi for asi in self.db.asilari_listele()
+                if asi["durum"] in ("Planlandi", "Gecikti")
+            ]
             self.asi_ozet_tablo.yukle(asilar)
         except Exception:
             self.asi_ozet_tablo.yukle([])
